@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Plano de Corrida — Família</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0A0E14">
+<style>
+  :root{
+    --bg:#0A0E14;
+    --surface:#12161F;
+    --surface-2:#1A1F2B;
+    --surface-3:#232938;
+    --border:#242B39;
+    --text:#F4F6FA;
+    --muted:#8993A6;
+    --muted-2:#5E6779;
+    --primary:#FF6B4A;
+    --primary-dark:#E5502F;
+    --primary-glow:rgba(255,107,74,.35);
+    --success:#2ED9A8;
+    --tue:#5B8DEF;
+    --thu:#FF6B4A;
+    --sun:#2ED9A8;
+    --radius-lg:20px;
+    --radius-md:14px;
+    --radius-sm:10px;
+    --shadow-card:0 4px 16px rgba(0,0,0,.24);
+    --shadow-float:0 10px 30px rgba(0,0,0,.4);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html{-webkit-font-smoothing:antialiased;}
+  body{
+    margin:0; background:
+      radial-gradient(1200px 500px at 50% -10%, rgba(255,107,74,.08), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    padding:20px 16px calc(100px + env(safe-area-inset-bottom)); max-width:720px; margin:0 auto;
+    min-height:100vh;
+  }
+  h1{font-size:1.32rem; margin:0; font-weight:800; letter-spacing:-.01em;}
+  h2{font-weight:700;}
+  .sub{color:var(--muted); font-size:.85rem; margin:4px 0 18px; line-height:1.4;}
+
+  .brand{display:flex; align-items:center; gap:12px; margin-bottom:4px;}
+  .brand-icon{
+    width:42px; height:42px; border-radius:13px; flex-shrink:0;
+    background:linear-gradient(155deg, var(--primary), #FF8F3D);
+    display:flex; align-items:center; justify-content:center; font-size:1.3rem;
+    box-shadow:0 6px 16px var(--primary-glow);
+  }
+
+  .profile{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;}
+  .chip{background:var(--surface-2); border:1px solid var(--border); border-radius:20px; padding:7px 13px; font-size:.75rem; color:var(--muted); font-weight:600;}
+
+  /* bottom nav */
+  .tabs{
+    position:fixed; left:16px; right:16px; bottom:calc(14px + env(safe-area-inset-bottom));
+    max-width:688px; margin:0 auto;
+    display:flex; gap:2px; background:rgba(18,22,31,.88); backdrop-filter:blur(16px) saturate(160%);
+    padding:6px; border-radius:20px; border:1px solid var(--border); box-shadow:var(--shadow-float); z-index:30;
+  }
+  .tab-btn{
+    flex:1; display:flex; flex-direction:column; align-items:center; gap:2px; text-align:center; padding:9px 0 7px;
+    border-radius:15px; font-size:.68rem; font-weight:700; background:transparent; border:none; color:var(--muted-2); cursor:pointer;
+    transition:.15s;
+  }
+  .tab-btn .ic{font-size:1.1rem; line-height:1;}
+  .tab-btn.active{background:var(--primary); color:#fff; box-shadow:0 4px 14px var(--primary-glow);}
+  .tabpage{display:none;}
+  .tabpage.active{display:block; animation:fadeIn .18s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:none;}}
+
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px; margin-bottom:14px; box-shadow:var(--shadow-card);}
+  .card h2{font-size:1rem; margin:0 0 12px; display:flex; align-items:center; gap:8px;}
+  table{width:100%; border-collapse:collapse; font-size:.82rem;}
+  th,td{padding:9px 6px; text-align:left; border-bottom:1px solid var(--border);}
+  tr:last-child td{border-bottom:none;}
+  th{color:var(--muted); font-weight:700; font-size:.66rem; text-transform:uppercase; letter-spacing:.04em;}
+  .zone-pace{font-variant-numeric:tabular-nums; font-weight:700; color:var(--primary);}
+
+  .week{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); margin-bottom:12px; overflow:hidden; box-shadow:var(--shadow-card);}
+  .week-head{display:flex; justify-content:space-between; align-items:center; padding:16px 18px; cursor:pointer; user-select:none;}
+  .week-head h3{margin:0; font-size:.92rem; font-weight:700;}
+  .week-meta{display:flex; align-items:center; gap:10px;}
+  .week-progress{font-size:.7rem; color:var(--muted); font-weight:700; font-variant-numeric:tabular-nums;}
+  .progress-track{width:44px; height:5px; background:var(--surface-3); border-radius:4px; overflow:hidden;}
+  .progress-fill{height:100%; background:linear-gradient(90deg, var(--primary), #FF8F3D); border-radius:4px; transition:width .25s ease;}
+  .week-body{padding:0 18px 16px; display:none;}
+  .week.open .week-body{display:block;}
+  .week.open .chev{transform:rotate(90deg);}
+  .chev{transition:transform .18s ease; color:var(--muted-2); font-size:1.1rem;}
+
+  .session{display:flex; gap:12px; padding:13px 0; border-top:1px solid var(--border);}
+  .session:first-child{border-top:none;}
+  .check{
+    flex-shrink:0; width:24px; height:24px; border-radius:50%; border:2px solid var(--surface-3);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; margin-top:2px;
+    font-size:.75rem; color:transparent; transition:.15s; background:var(--surface-2);
+  }
+  .check.done{background:var(--success); border-color:var(--success); color:#0A0E14;}
+  .session-body{flex:1; min-width:0;}
+  .session-body.done .desc{text-decoration:line-through; color:var(--muted-2);}
+  .session-label{font-size:.66rem; font-weight:800; text-transform:uppercase; letter-spacing:.04em; margin-bottom:3px;}
+  .session-label.tue{color:var(--tue);}
+  .session-label.thu{color:var(--thu);}
+  .session-label.sun{color:var(--sun);}
+  .desc{font-size:.86rem; line-height:1.45; color:var(--text);}
+  .log-link{font-size:.72rem; color:var(--primary); background:none; border:none; cursor:pointer; padding:0; margin-top:6px; font-weight:700;}
+
+  ul.simple{margin:6px 0; padding-left:18px; font-size:.84rem; color:var(--muted); line-height:1.7;}
+  .footer{text-align:center; color:var(--muted-2); font-size:.72rem; margin-top:20px;}
+
+  .fab{
+    position:fixed; right:16px; bottom:calc(88px + env(safe-area-inset-bottom)); width:58px; height:58px; border-radius:50%;
+    background:linear-gradient(155deg, var(--primary), #FF8A4C); color:#fff; border:none; font-size:1.7rem; font-weight:400;
+    box-shadow:0 10px 24px var(--primary-glow); cursor:pointer; z-index:31; display:flex; align-items:center; justify-content:center;
+  }
+  .entry{background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; margin-bottom:12px; box-shadow:var(--shadow-card);}
+  .entry-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; gap:8px;}
+  .entry-date{font-weight:700; font-size:.9rem;}
+  .entry-photo{width:100%; max-height:280px; object-fit:cover; border-radius:var(--radius-md); margin-bottom:12px; display:block;}
+  .stat-row{display:flex; gap:8px; flex-wrap:wrap; margin-bottom:6px;}
+  .stat{color:var(--muted); font-size:.74rem; background:var(--surface-2); border:1px solid var(--border); padding:5px 9px; border-radius:8px;}
+  .stat b{color:var(--text); font-variant-numeric:tabular-nums; font-weight:700;}
+  .obs{font-size:.83rem; color:var(--muted); line-height:1.5; margin-top:8px;}
+  .empty{color:var(--muted); font-size:.85rem; text-align:center; padding:40px 16px; background:var(--surface); border:1px dashed var(--border); border-radius:var(--radius-lg);}
+  .del{background:none; border:none; color:var(--muted-2); font-size:.72rem; cursor:pointer; padding:2px; flex-shrink:0;}
+
+  .overlay{position:fixed; inset:0; background:rgba(4,6,10,.72); backdrop-filter:blur(2px); display:none; align-items:flex-end; z-index:50;}
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--surface); width:100%; max-height:92vh; overflow-y:auto;
+    border-radius:24px 24px 0 0; padding:10px 20px calc(24px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 40px rgba(0,0,0,.5); animation:slideUp .22s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes slideUp{from{transform:translateY(24px); opacity:.4;} to{transform:none; opacity:1;}}
+  .modal-handle{width:36px; height:4px; background:var(--surface-3); border-radius:4px; margin:6px auto 14px;}
+  .modal h2{margin:0 0 16px; font-size:1.08rem;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:.72rem; color:var(--muted); margin-bottom:7px; text-transform:uppercase; letter-spacing:.04em; font-weight:700;}
+  .field input[type=text], .field input[type=date], .field input[type=number], .field input[type=email], .field input[type=password], .field select, .field textarea{
+    width:100%; background:var(--surface-2); border:1.5px solid var(--border); color:var(--text); border-radius:var(--radius-sm); padding:11px 12px; font-size:.92rem; font-family:inherit;
+    transition:border-color .12s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:none; border-color:var(--primary);}
+  .field textarea{resize:vertical; min-height:64px;}
+  .row2{display:flex; gap:10px;}
+  .row2 .field{flex:1;}
+  .rpe-val{font-size:.78rem; color:var(--success); font-weight:800; margin-left:6px;}
+  .photo-input{display:flex; align-items:center; gap:12px;}
+  .photo-preview{width:68px; height:68px; border-radius:var(--radius-sm); object-fit:cover; background:var(--surface-2); border:1px solid var(--border);}
+  input[type=file]{color:var(--muted); font-size:.78rem;}
+  .btn{width:100%; padding:14px; border-radius:var(--radius-sm); border:none; font-size:.92rem; font-weight:800; cursor:pointer; transition:transform .08s, opacity .15s;}
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:linear-gradient(155deg, var(--primary), #FF8A4C); color:#fff; margin-top:6px; box-shadow:0 8px 20px var(--primary-glow);}
+  .btn-secondary{background:var(--surface-2); color:var(--muted); margin-top:8px; border:1px solid var(--border);}
+  .btn-link{background:none; border:none; color:var(--primary); font-size:.83rem; font-weight:700; cursor:pointer; margin-top:16px; width:100%;}
+  .error{color:#FF6B6B; font-size:.8rem; margin-top:10px; min-height:1em; font-weight:600;}
+  .center-screen{max-width:420px; margin:64px auto 0; text-align:center;}
+  .center-screen .brand{justify-content:center; margin-bottom:14px;}
+  .center-screen h1{font-size:1.5rem;}
+  .center-screen .card{text-align:left;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:2px;}
+  .logout{background:var(--surface-2); border:1px solid var(--border); color:var(--muted); width:34px; height:34px; border-radius:11px; font-size:.95rem; cursor:pointer; display:flex; align-items:center; justify-content:center;}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div id="screen-auth" class="center-screen" style="display:none;">
+  <div class="brand"><div class="brand-icon">🏃</div></div>
+  <h1>Corrida em Família</h1>
+  <div class="sub">Entre pra ver seu plano e o da família</div>
+  <div class="card">
+    <h2 id="authTitle">Entrar</h2>
+    <form id="authForm">
+      <input type="hidden" id="authMode" value="login">
+      <div class="field"><label>Email</label><input type="email" id="authEmail" required></div>
+      <div class="field"><label>Senha</label><input type="password" id="authPassword" required minlength="6"></div>
+      <button type="submit" class="btn btn-primary" id="authSubmitBtn">Entrar</button>
+      <div class="error" id="authError"></div>
+    </form>
+    <button class="btn-link" id="authToggle">Não tem conta? Criar uma</button>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div id="screen-onboarding" class="center-screen" style="display:none;">
+  <div class="brand"><div class="brand-icon">👋</div></div>
+  <h1>Vamos te conhecer</h1>
+  <div class="sub">Isso monta seu plano de treino personalizado</div>
+  <div class="card">
+    <form id="onboardingForm">
+      <div class="field"><label>Seu nome</label><input type="text" id="obName" required></div>
+      <div class="row2">
+        <div class="field"><label>Idade</label><input type="number" id="obAge" required></div>
+        <div class="field"><label>Peso (kg)</label><input type="number" step="0.1" id="obWeight" required></div>
+      </div>
+      <div class="field">
+        <label>Há quantos meses você corre? (0 se nunca correu)</label>
+        <input type="number" id="obMonths" required>
+      </div>
+      <div class="field">
+        <label>Como você descreveria seu nível?</label>
+        <select id="obLevel">
+          <option value="iniciante">Iniciante / nunca corri de verdade</option>
+          <option value="intermediario">Já corro com regularidade</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Pace médio dos seus treinos (mm:ss por km) — se não souber, deixe em branco</label>
+        <input type="text" id="obPace" placeholder="ex: 6:30">
+      </div>
+      <button type="submit" class="btn btn-primary">Gerar meu plano</button>
+    </form>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="screen-app" style="display:none;">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🏃</div>
+      <div>
+        <h1>Corrida em Família</h1>
+        <div class="sub" style="margin:2px 0 0;">SP City — Meia Maratona 2027</div>
+      </div>
+    </div>
+    <button class="logout" id="logoutBtn" title="Sair">⏻</button>
+  </div>
+
+  <div style="height:8px;"></div>
+
+  <div class="tabpage active" id="tab-plano">
+    <div id="planHeader"></div>
+    <div class="card" id="zonesCard">
+      <h2>📐 Zonas de treino</h2>
+      <table id="zonesBody"></table>
+    </div>
+    <div id="weeks"></div>
+    <div class="footer">Progresso salvo neste navegador.</div>
+  </div>
+
+  <div class="tabpage" id="tab-diario">
+    <div id="entries"></div>
+  </div>
+
+  <div class="tabpage" id="tab-familia">
+    <div class="sub" style="margin-bottom:12px;">Treinos de toda a família</div>
+    <div id="familyEntries"></div>
+  </div>
+
+  <button class="fab" onclick="openModal()">+</button>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="plano"><span class="ic">📋</span>Plano</button>
+    <button class="tab-btn" data-tab="diario"><span class="ic">📓</span>Diário</button>
+    <button class="tab-btn" data-tab="familia"><span class="ic">👨‍👩‍👧‍👦</span>Família</button>
+  </div>
+</div>
+
+<!-- MODAL registro de treino -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Registrar treino</h2>
+    <div class="field">
+      <label>Foto do treino</label>
+      <div class="photo-input">
+        <img class="photo-preview" id="photoPreview" src="" style="display:none;">
+        <input type="file" id="photoInput" accept="image/*" capture="environment">
+      </div>
+    </div>
+    <div class="field"><label>Data</label><input type="date" id="entryDate"></div>
+    <div class="field">
+      <label>Tipo de treino</label>
+      <select id="entryType">
+        <option value="Intervalado">Intervalado (Terça)</option>
+        <option value="Tempo">Tempo run (Quinta)</option>
+        <option value="Rodagem">Rodagem (Domingo)</option>
+        <option value="Caminhada/Corrida">Caminhada/Corrida</option>
+        <option value="Outro">Outro</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Distância (km)</label><input type="number" step="0.01" id="entryDist" placeholder="ex: 8.5"></div>
+      <div class="field"><label>Tempo (mm:ss)</label><input type="text" id="entryTime" placeholder="ex: 45:30"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Pace (auto)</label><input type="text" id="entryPace" placeholder="calculado" readonly></div>
+      <div class="field"><label>FC média (bpm)</label><input type="number" id="entryFC" placeholder="ex: 158"></div>
+    </div>
+    <div class="field">
+      <label>Sensação (RPE) <span class="rpe-val" id="rpeVal">5/10</span></label>
+      <input type="range" min="1" max="10" value="5" id="entryRPE">
+    </div>
+    <div class="field"><label>Observações</label><textarea id="entryObs" placeholder="Como se sentiu, clima, dores, etc."></textarea></div>
+    <button class="btn btn-primary" id="modalSaveBtn">Salvar registro</button>
+    <button class="btn btn-secondary" id="modalCancelBtn">Cancelar</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="plan-generator.js"></script>
+<script src="app-v5.js"></script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
